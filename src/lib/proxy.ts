@@ -1,13 +1,15 @@
-// If `VITE_PROXY_URL` is set at build/dev time, all provider calls are routed
-// through `${VITE_PROXY_URL}/forward?url=<encoded>` instead of going direct.
-// See proxy/server.ts.
+// Routes provider calls through a proxy when `VITE_PROXY_URL` is set.
+//
+//   VITE_PROXY_URL unset / empty   → direct fetch (default in dev)
+//   VITE_PROXY_URL=http://host:p   → external proxy, e.g. proxy/server.ts
+//   VITE_PROXY_URL=/               → same-origin Pages Function at /forward
+//                                    (used in production deploys)
 
-const PROXY_URL = (import.meta.env.VITE_PROXY_URL ?? '').replace(/\/$/, '');
+const RAW = (import.meta.env.VITE_PROXY_URL ?? '').trim();
+const PROXY_BASE = RAW.replace(/\/$/, '');
+export const isProxied = RAW.length > 0;
 
 export function proxiedFetch(target: string, init?: RequestInit): Promise<Response> {
-  if (!PROXY_URL) return fetch(target, init);
-  const wrapped = `${PROXY_URL}/forward?url=${encodeURIComponent(target)}`;
-  return fetch(wrapped, init);
+  if (!isProxied) return fetch(target, init);
+  return fetch(`${PROXY_BASE}/forward?url=${encodeURIComponent(target)}`, init);
 }
-
-export const isProxied = Boolean(PROXY_URL);

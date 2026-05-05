@@ -19,4 +19,10 @@ Durable notes that survive between sessions. Append to this file whenever you le
 ## Proxy
 - `proxy/server.ts` is a tiny Bun HTTP server (~80 lines) that forwards `/forward?url=<target>` to a fixed host allowlist and tacks on permissive CORS headers. Run with `bun run proxy`.
 - Adapters use `proxiedFetch` (`src/lib/proxy.ts`). When `VITE_PROXY_URL` is empty it falls through to `fetch`, so the proxy is opt-in.
-- When adding a provider, remember to extend `ALLOWED_HOSTS` in `proxy/server.ts`. The proxy intentionally rejects unknown hosts so it can't be turned into an open relay.
+- When adding a provider, remember to extend `ALLOWED_HOSTS` in **both** `proxy/server.ts` and `functions/forward.ts` (the production Pages Function). The proxy intentionally rejects unknown hosts so it can't be turned into an open relay.
+
+## Deployment
+- Production target is Cloudflare Pages, deployed via `.github/workflows/deploy.yml` on every push to `main` (and the feature branch).
+- The build runs with `VITE_PROXY_URL=/` so `proxiedFetch` rewrites provider calls to `/forward?url=...`, which is served by `functions/forward.ts` at the same origin.
+- Required repo secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Pages project name is hard-coded as `token-dashboard` in the workflow — change there if the project is renamed.
+- `public/_redirects` provides the SPA fallback. Functions take precedence over redirects, so `/forward` still hits the proxy function.

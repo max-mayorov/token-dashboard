@@ -39,6 +39,11 @@ There is no test suite yet — if you add tests, use `bun test`.
 3. The dashboard picks it up automatically via the registry.
 4. Document any CORS limitations in the function's leading comment.
 
+## Deployment
+- CI: `.github/workflows/deploy.yml` builds with Bun and pushes to Cloudflare Pages via Wrangler. It needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repo secrets.
+- The deployed build uses the same-origin Pages Function at `/forward` (`functions/forward.ts`) instead of the local Bun proxy. Keep `functions/forward.ts` and `proxy/server.ts` in lock-step — they share an allowlist and forwarded-header set.
+- SPA fallback lives in `public/_redirects`; don't delete it or every refresh on a non-root path 404s.
+
 ## Memory
 Long-lived notes for agents live in `.agent/memory.md`. Update that file when you discover things that future sessions will need (e.g. "OpenAI changed the usage endpoint to X on date Y").
 

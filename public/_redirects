@@ -1,0 +1,4 @@
+# SPA fallback: every non-asset, non-function path serves index.html so
+# TanStack Router can pick up the route on the client. Pages Functions
+# (e.g. /forward) take precedence over this rule automatically.
+/*    /index.html   200

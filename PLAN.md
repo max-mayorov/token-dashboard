@@ -36,6 +36,13 @@ A tiny Bun HTTP server lives in `proxy/server.ts`. It accepts `GET|POST /forward
 
 Without the env var the app behaves exactly as before (direct browser → vendor calls).
 
+## Deployment (Cloudflare Pages)
+- `.github/workflows/deploy.yml` runs on push to `main` (and the active feature branch). It installs Bun, type-checks, builds with `VITE_PROXY_URL=/`, and uses `cloudflare/wrangler-action` to publish `dist/` to the Pages project `token-dashboard`.
+- `functions/forward.ts` is a Pages Function that mirrors `proxy/server.ts`, so the deployed site can proxy provider calls same-origin without running a separate server.
+- `public/_redirects` adds the SPA catch-all so deep links into TanStack Router work after refresh.
+- Required GitHub secrets: `CLOUDFLARE_API_TOKEN` (Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+- The Pages project name (`token-dashboard`) must exist in the Cloudflare dashboard before the first deploy, or be created on the fly via Wrangler — the workflow assumes it exists.
+
 ## Auth storage
 - Each provider has a record `{ providerId, apiKey, orgId?, label?, addedAt }`.
 - Persisted to `localStorage` under key `tokenDashboard.credentials.v1`.
