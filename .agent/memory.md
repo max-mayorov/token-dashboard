@@ -15,3 +15,8 @@ Durable notes that survive between sessions. Append to this file whenever you le
 
 ## Known limitations
 - Without a proxy, provider responses depend on each vendor's CORS policy. Document any newly-discovered CORS blocks here so we don't re-investigate.
+
+## Proxy
+- `proxy/server.ts` is a tiny Bun HTTP server (~80 lines) that forwards `/forward?url=<target>` to a fixed host allowlist and tacks on permissive CORS headers. Run with `bun run proxy`.
+- Adapters use `proxiedFetch` (`src/lib/proxy.ts`). When `VITE_PROXY_URL` is empty it falls through to `fetch`, so the proxy is opt-in.
+- When adding a provider, remember to extend `ALLOWED_HOSTS` in `proxy/server.ts`. The proxy intentionally rejects unknown hosts so it can't be turned into an open relay.

@@ -1,5 +1,6 @@
 import type { Credential, ProviderUsage, Range, UsageDatum } from './types';
 import { rangeBounds, rangeToDays } from '~/lib/range';
+import { proxiedFetch } from '~/lib/proxy';
 
 // Uses the Admin API: GET /v1/organizations/usage_report/messages
 // Requires an admin API key. Browser CORS may block; we surface a warning.
@@ -13,7 +14,7 @@ export async function fetchAnthropicUsage(cred: Credential, range: Range): Promi
   let data: UsageDatum[] = [];
 
   try {
-    const res = await fetch(url.toString(), {
+    const res = await proxiedFetch(url.toString(), {
       headers: {
         'x-api-key': cred.apiKey,
         'anthropic-version': '2023-06-01',

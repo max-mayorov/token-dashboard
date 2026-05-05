@@ -1,5 +1,6 @@
 import type { Credential, ProviderUsage, Range, UsageDatum } from './types';
 import { rangeBounds, rangeToDays } from '~/lib/range';
+import { proxiedFetch } from '~/lib/proxy';
 
 // Uses the Usage API: GET /v1/organization/usage/completions and /v1/organization/usage/costs
 // Requires an admin (sk-admin-…) key. CORS may block; we surface a warning.
@@ -17,7 +18,7 @@ export async function fetchOpenAIUsage(cred: Credential, range: Range): Promise<
     const headers: Record<string, string> = { Authorization: `Bearer ${cred.apiKey}` };
     if (cred.orgId) headers['OpenAI-Organization'] = cred.orgId;
 
-    const res = await fetch(tokenUrl.toString(), { headers });
+    const res = await proxiedFetch(tokenUrl.toString(), { headers });
     if (!res.ok) {
       warnings.push(`OpenAI usage API returned ${res.status}: ${await res.text()}`);
     } else {
@@ -41,7 +42,7 @@ export async function fetchOpenAIUsage(cred: Credential, range: Range): Promise<
     const headers: Record<string, string> = { Authorization: `Bearer ${cred.apiKey}` };
     if (cred.orgId) headers['OpenAI-Organization'] = cred.orgId;
 
-    const res = await fetch(costUrl.toString(), { headers });
+    const res = await proxiedFetch(costUrl.toString(), { headers });
     if (res.ok) {
       const json = (await res.json()) as { data?: Array<{ start_time: number; results?: Array<{ amount?: { value?: number } }> }> };
       for (const bucket of json.data ?? []) {

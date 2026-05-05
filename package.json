@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "proxy": "bun run proxy/server.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 3000",
     "typecheck": "tsc --noEmit"

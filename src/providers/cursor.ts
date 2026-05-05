@@ -1,5 +1,6 @@
 import type { Credential, ProviderUsage, Range, UsageDatum } from './types';
 import { rangeBounds, rangeToDays } from '~/lib/range';
+import { proxiedFetch } from '~/lib/proxy';
 
 // Cursor does not publish a stable usage API. We attempt the team daily-usage
 // endpoint and degrade gracefully if it fails or is blocked by CORS.
@@ -9,7 +10,7 @@ export async function fetchCursorUsage(cred: Credential, range: Range): Promise<
   const tokenMap = new Map<string, { tokensIn: number; tokensOut: number; cost: number }>();
 
   try {
-    const res = await fetch('https://api.cursor.com/teams/daily-usage-data', {
+    const res = await proxiedFetch('https://api.cursor.com/teams/daily-usage-data', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

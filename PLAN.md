@@ -25,7 +25,16 @@ type ProviderUsage = { provider: string; range: 'week' | 'month'; data: UsageDat
 | Cursor    | `GET https://api.cursor.com/teams/daily-usage-data` (best-effort) | API key from cursor.com | Endpoint is undocumented; degrade gracefully |
 | GitHub Copilot | `GET https://api.github.com/user/copilot/billing` (org) or `/user` | PAT with `manage_billing:copilot` | Copilot exposes seat/usage, not raw tokens — show requests/seats |
 
-> Several of these endpoints don't allow CORS from a browser. The adapter layer will attempt the fetch and, on `TypeError`/`net::ERR_FAILED`, surface a clear "CORS blocked — needs proxy" warning in the UI rather than silently failing. This is documented as a known limitation.
+> Several of these endpoints don't allow CORS from a browser. The adapter layer attempts the fetch and, on `TypeError`/`net::ERR_FAILED`, surfaces a clear "CORS blocked — needs proxy" warning in the UI rather than silently failing.
+
+### Optional local proxy
+A tiny Bun HTTP server lives in `proxy/server.ts`. It accepts `GET|POST /forward?url=<target>` and forwards the request to a fixed allowlist of vendor hosts (`api.anthropic.com`, `api.openai.com`, `api.cursor.com`, `api.github.com`), preserving auth headers and adding permissive CORS headers on the response. To use it:
+
+1. `bun run proxy` (defaults to `:8787`)
+2. Set `VITE_PROXY_URL=http://localhost:8787` in `.env` and restart `bun run dev`
+3. The dashboard's `proxiedFetch` helper auto-routes every provider call through the proxy. A "via local proxy" pill appears on the dashboard.
+
+Without the env var the app behaves exactly as before (direct browser → vendor calls).
 
 ## Auth storage
 - Each provider has a record `{ providerId, apiKey, orgId?, label?, addedAt }`.

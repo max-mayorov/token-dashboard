@@ -14,14 +14,21 @@ A browser-only dashboard that visualises AI-token usage across Claude, OpenAI, C
 ```bash
 bun install
 bun run dev       # vite dev server on :3000
+bun run proxy     # optional CORS-bypassing proxy on :8787 (proxy/server.ts)
 bun run build     # production build
 bun run typecheck # tsc --noEmit
 ```
+
+To route every provider call through the proxy, copy `.env.example` to `.env`
+(it sets `VITE_PROXY_URL=http://localhost:8787`) and start both `bun run dev`
+and `bun run proxy`.
 There is no test suite yet — if you add tests, use `bun test`.
 
 ## Conventions
 - TypeScript strict mode. No `any` unless commented why.
 - All provider HTTP calls go through `src/providers/<name>.ts` and return the shared `ProviderUsage` shape from `src/providers/types.ts`. Don't call provider APIs from components.
+- Inside an adapter, always go through `proxiedFetch` from `src/lib/proxy.ts` (never call `fetch` directly). It is a no-op when `VITE_PROXY_URL` is unset, so the abstraction is free.
+- If you add a new provider, also add its API host to `ALLOWED_HOSTS` in `proxy/server.ts`.
 - Credentials are read/written **only** via `src/lib/credentials.ts`. Never touch `localStorage` directly elsewhere.
 - Keep the bundle small: prefer native `fetch` and avoid heavy SDKs in the browser.
 - Don't introduce a backend without updating `PLAN.md` first.

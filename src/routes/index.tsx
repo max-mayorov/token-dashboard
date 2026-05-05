@@ -4,6 +4,7 @@ import { useCredentials } from '~/lib/credentials';
 import type { Range } from '~/providers/types';
 import { RangeToggle } from '~/components/RangeToggle';
 import { ProviderCard } from '~/components/ProviderCard';
+import { isProxied } from '~/lib/proxy';
 
 export const Route = createFileRoute('/')({
   component: Dashboard,
@@ -33,6 +34,7 @@ function Dashboard() {
         <RangeToggle value={range} onChange={setRange} />
         <span className="muted" style={{ fontSize: 13 }}>
           {credentials.length} provider{credentials.length === 1 ? '' : 's'} connected
+          {isProxied && ' · via local proxy'}
         </span>
       </div>
       <div className="grid">

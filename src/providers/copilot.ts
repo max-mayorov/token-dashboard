@@ -1,5 +1,6 @@
 import type { Credential, ProviderUsage, Range, UsageDatum } from './types';
 import { rangeToDays } from '~/lib/range';
+import { proxiedFetch } from '~/lib/proxy';
 
 // GitHub Copilot exposes seat & request counts (no raw token figures).
 // We render whatever GitHub returns from /user/copilot/billing or the org variant
@@ -19,7 +20,7 @@ export async function fetchCopilotUsage(cred: Credential, range: Range): Promise
     const path = cred.orgId
       ? `https://api.github.com/orgs/${encodeURIComponent(cred.orgId)}/copilot/usage`
       : 'https://api.github.com/user/copilot/usage';
-    const res = await fetch(path, { headers });
+    const res = await proxiedFetch(path, { headers });
     if (!res.ok) {
       warnings.push(`GitHub returned ${res.status}: ${await res.text()}`);
     } else {
